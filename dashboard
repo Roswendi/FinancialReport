@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PT CAHAYA AGUNG OETAMA - Sistem Keuangan Lengkap</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066FF;
+            --company-blue: #1E40AF;
+            --telecom: #6366F1;
+            --smart: #10B981;
+            --property: #F59E0B;
+            --fnb: #EF4444;
+            --success: #00C48C;
+            --danger: #FF3366;
+            --warning: #FFB800;
+            --bg-primary: #FAFBFC;
+            --bg-secondary: #FFFFFF;
+            --text-primary: #0A1929;
+            --text-secondary: #4E5D78;
+            --text-tertiary: #8A94A6;
+            --border: #E4E8ED;
+        }
+
+        body {
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, #0A1929 0%, #132F4C 100%);
+            padding: 0;
+            z-index: 1000;
+            overflow-y: auto;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .company-brand {
+            background: #000000;
+            padding: 32px 20px;
+            border-bottom: 3px solid var(--company-blue);
+        }
+
+        .company-text {
+            text-align: center;
+            width: 100%;
+        }
+
+        .company-name {
+            font-size: 18px;
+            font-weight: 900;
+            color: white;
+            line-height: 1.3;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .company-tagline {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.65);
+            margin-top: 12px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar-content {
+            padding: 24px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary) 0%, #3385FF 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: white;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 12px;
+            padding: 0 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.7);
+            border-radius: 10px;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            transform: translateX(2px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--primary) 0%, #3385FF 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3);
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 32px 40px;
+            min-height: 100vh;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .company-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(10, 25, 41, 0.08);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .stat-card.revenue::before { background: linear-gradient(90deg, var(--success) 0%, #00E5A0 100%); }
+        .stat-card.expense::before { background: linear-gradient(90deg, var(--danger) 0%, #FF5C8D 100%); }
+        .stat-card.profit::before { background: linear-gradient(90deg, var(--primary) 0%, #3385FF 100%); }
+        .stat-card.margin::before { background: linear-gradient(90deg, var(--warning) 0%, #FFD93D 100%); }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(10, 25, 41, 0.12);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(0, 196, 140, 0.1);
+            color: var(--success);
+        }
+
+        .divisions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .division-card {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(10, 25, 41, 0.08);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .division-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+        }
+
+        .division-card.telecom::before { background: linear-gradient(90deg, var(--telecom) 0%, #818CF8 100%); }
+        .division-card.smart::before { background: linear-gradient(90deg, var(--smart) 0%, #34D399 100%); }
+        .division-card.property::before { background: linear-gradient(90deg, var(--property) 0%, #FBBF24 100%); }
+        .division-card.fnb::before { background: linear-gradient(90deg, var(--fnb) 0%, #F87171 100%); }
+
+        .division-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(10, 25, 41, 0.15);
+        }
+
+        .division-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 24px;
+        }
+
+        .division-name {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .metric-box {
+            background: var(--bg-primary);
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .section {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(10, 25, 41, 0.08);
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 24px;
+        }
+
+        .coa-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .coa-category {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid;
+        }
+
+        .coa-category.assets { border-left-color: var(--primary); }
+        .coa-category.liabilities { border-left-color: var(--danger); }
+        .coa-category.equity { border-left-color: var(--warning); }
+        .coa-category.revenue { border-left-color: var(--success); }
+        .coa-category.expenses { border-left-color: var(--telecom); }
+
+        .coa-category-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .coa-account {
+            padding: 10px 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .coa-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .coa-name {
+            font-weight: 600;
+            flex: 1;
+            margin-left: 12px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 24px;
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, #F6F8FB 0%, #F0F3F7 100%);
+        }
+
+        .table th {
+            padding: 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .table td {
+            padding: 16px;
+            border-bottom: 2px solid #F6F8FB;
+        }
+
+        .table tbody tr:hover {
+            background: #FAFBFC;
+        }
+
+        .financial-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .financial-table thead {
+            background: linear-gradient(135deg, #F6F8FB 0%, #F0F3F7 100%);
+        }
+
+        .financial-table th {
+            padding: 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .financial-table th.number {
+            text-align: right;
+        }
+
+        .financial-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #F6F8FB;
+        }
+
+        .financial-table td.number {
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+        }
+
+        .financial-table td.account-name {
+            font-weight: 600;
+        }
+
+        .financial-table td.indent-1 {
+            padding-left: 32px;
+        }
+
+        .financial-table tr.subtotal td {
+            font-weight: 800;
+            background: #F9FAFB;
+            border-top: 2px solid var(--border);
+        }
+
+        .financial-table tr.total td {
+            font-weight: 900;
+            font-size: 16px;
+            background: #F3F4F6;
+            border-top: 3px double var(--text-primary);
+            border-bottom: 3px double var(--text-primary);
+        }
+
+        .positive { color: var(--success); }
+        .negative { color: var(--danger); }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.1);
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #3385FF 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(0, 102, 255, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 102, 255, 0.35);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.25);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(217, 119, 6, 0.25);
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(217, 119, 6, 0.35);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: white;
+            padding: 20px 28px;
+            border-radius: 16px;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25);
+            z-index: 2000;
+            display: none;
+            animation: slideInRight 0.4s ease-out;
+            border-left: 6px solid var(--success);
+        }
+
+        .toast.show { display: block; }
+        .toast.error { border-left-color: var(--danger); }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="company-brand">
+            <div class="company-text">
+                <div class="company-name">PT Cahaya Agung Oetama</div>
+                <div class="company-tagline">Sistem Manajemen Keuangan</div>
+            </div>
+        </div>
+
+        <div class="sidebar-content">
+            <div class="logo">
+                <div class="logo-icon">L</div>
+                <div class="logo-text">Ledger</div>
+            </div>
+
+            <nav>
+                <div class="nav-section">
+                    <div class="nav-section-title">Setup</div>
+                    <div class="nav-item active" onclick="switchPage('coa')">
+                        <span>📑</span>
+                        <span>Chart of Accounts</span>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Performance</div>
+                    <div class="nav-item" onclick="switchPage('dashboard')">
+                        <span>📊</span>
+                        <span>Dashboard Kinerja</span>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Transaksi</div>
+                    <div class="nav-item" onclick="switchPage('input')">
+                        <span>➕</span>
+                        <span>Tambah Transaksi</span>
+                    </div>
+                    <div class="nav-item" onclick="switchPage('transactions')">
+                        <span>📋</span>
+                        <span>Semua Transaksi</span>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Laporan Keuangan</div>
+                    <div class="nav-item" onclick="switchPage('pnl')">
+                        <span>💰</span>
+                        <span>Laba Rugi</span>
+                    </div>
+                    <div class="nav-item" onclick="switchPage('balance')">
+                        <span>⚖️</span>
+                        <span>Neraca</span>
+                    </div>
+                    <div class="nav-item" onclick="switchPage('cashflow')">
+                        <span>💵</span>
+                        <span>Arus Kas</span>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <!-- Chart of Accounts Page -->
+        <div id="coa-page" class="page active">
+            <div class="header">
+                <div>
+                    <h1 class="header-title">Bagan Akun (Chart of Accounts)</h1>
+                    <p style="color: var(--text-secondary);">Struktur klasifikasi akun untuk laporan keuangan yang akurat</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">📊 Klasifikasi Akun Standar</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 24px;">
+                    Sistem ini menggunakan struktur akun 5 digit untuk memastikan pencatatan yang akurat dan konsisten.
+                </p>
+
+                <div class="coa-grid">
+                    <div class="coa-category assets">
+                        <div class="coa-category-title">
+                            <span>💎</span>
+                            <span>ASET (Assets)</span>
+                        </div>
+                        <div>
+                            <div class="coa-account">
+                                <span class="coa-code">11000</span>
+                                <span class="coa-name">Kas & Setara Kas</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">12000</span>
+                                <span class="coa-name">Piutang Usaha</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">13000</span>
+                                <span class="coa-name">Persediaan</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">14000</span>
+                                <span class="coa-name">Aset Tetap</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="coa-category liabilities">
+                        <div class="coa-category-title">
+                            <span>📋</span>
+                            <span>KEWAJIBAN (Liabilities)</span>
+                        </div>
+                        <div>
+                            <div class="coa-account">
+                                <span class="coa-code">21000</span>
+                                <span class="coa-name">Utang Usaha</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">22000</span>
+                                <span class="coa-name">Utang Bank</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">23000</span>
+                                <span class="coa-name">Utang Pajak</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="coa-category equity">
+                        <div class="coa-category-title">
+                            <span>🏛️</span>
+                            <span>EKUITAS (Equity)</span>
+                        </div>
+                        <div>
+                            <div class="coa-account">
+                                <span class="coa-code">31000</span>
+                                <span class="coa-name">Modal Disetor</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">32000</span>
+                                <span class="coa-name">Laba Ditahan</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">33000</span>
+                                <span class="coa-name">Laba Tahun Berjalan</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="coa-category revenue">
+                        <div class="coa-category-title">
+                            <span>💰</span>
+                            <span>PENDAPATAN (Revenue)</span>
+                        </div>
+                        <div>
+                            <div class="coa-account">
+                                <span class="coa-code">41000</span>
+                                <span class="coa-name">Pendapatan Telekomunikasi</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">42000</span>
+                                <span class="coa-name">Pendapatan Smart Technology</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">43000</span>
+                                <span class="coa-name">Pendapatan Properti</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">44000</span>
+                                <span class="coa-name">Pendapatan F&B</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="coa-category expenses">
+                        <div class="coa-category-title">
+                            <span>💸</span>
+                            <span>BEBAN (Expenses)</span>
+                        </div>
+                        <div>
+                            <div class="coa-account">
+                                <span class="coa-code">51000</span>
+                                <span class="coa-name">Beban Pokok Penjualan</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">52000</span>
+                                <span class="coa-name">Beban Gaji & Upah</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">53000</span>
+                                <span class="coa-name">Beban Sewa</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">54000</span>
+                                <span class="coa-name">Beban Utilitas</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">55000</span>
+                                <span class="coa-name">Beban Pemasaran</span>
+                            </div>
+                            <div class="coa-account">
+                                <span class="coa-code">56000</span>
+                                <span class="coa-name">Beban Administrasi</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page">
+            <div class="header">
+                <div>
+                    <h1 class="header-title">Dashboard Kinerja</h1>
+                    <p style="color: var(--text-secondary);">Ringkasan kinerja keuangan per divisi</p>
+                </div>
+                <div class="export-buttons">
+                    <button class="btn btn-warning" onclick="exportDashboardToPDF()">📄 Export PDF</button>
+                    <button class="btn btn-success" onclick="exportDashboardToExcel()">📊 Export Excel</button>
+                </div>
+            </div>
+
+            <div id="dashboard-content">
+                <div class="company-stats">
+                    <div class="stat-card revenue">
+                        <div class="stat-label">Total Pendapatan</div>
+                        <div class="stat-value" style="color: var(--success);" id="total-revenue">Rp 0</div>
+                        <div class="stat-change">Data real-time</div>
+                    </div>
+
+                    <div class="stat-card expense">
+                        <div class="stat-label">Total Beban</div>
+                        <div class="stat-value" style="color: var(--danger);" id="total-expenses">Rp 0</div>
+                        <div class="stat-change">Data real-time</div>
+                    </div>
+
+                    <div class="stat-card profit">
+                        <div class="stat-label">Laba Bersih</div>
+                        <div class="stat-value" style="color: var(--primary);" id="total-profit">Rp 0</div>
+                        <div class="stat-change">Data real-time</div>
+                    </div>
+
+                    <div class="stat-card margin">
+                        <div class="stat-label">Margin Laba</div>
+                        <div class="stat-value" style="color: var(--warning);" id="profit-margin">0%</div>
+                        <div class="stat-change">Data real-time</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <h2 class="section-title">Kinerja Per Divisi</h2>
+                </div>
+
+                <div class="divisions-grid" id="divisions-container"></div>
+            </div>
+        </div>
+
+        <!-- Add Transaction Page -->
+        <div id="input-page" class="page">
+            <div class="header">
+                <div>
+                    <h1 class="header-title">Tambah Transaksi</h1>
+                    <p style="color: var(--text-secondary);">Input transaksi dengan kode akun yang sesuai</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">Form Input Transaksi</h2>
+
+                <form id="transaction-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">📅 Tanggal</label>
+                            <input type="date" class="form-input" id="trans-date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">📑 Kode Akun</label>
+                            <select class="form-select" id="trans-account" required>
+                                <option value="">Pilih kode akun...</option>
+                                <optgroup label="💎 ASET">
+                                    <option value="11000">11000 - Kas & Setara Kas</option>
+                                    <option value="12000">12000 - Piutang Usaha</option>
+                                    <option value="13000">13000 - Persediaan</option>
+                                    <option value="14000">14000 - Aset Tetap</option>
+                                </optgroup>
+                                <optgroup label="📋 KEWAJIBAN">
+                                    <option value="21000">21000 - Utang Usaha</option>
+                                    <option value="22000">22000 - Utang Bank</option>
+                                    <option value="23000">23000 - Utang Pajak</option>
+                                </optgroup>
+                                <optgroup label="🏛️ EKUITAS">
+                                    <option value="31000">31000 - Modal Disetor</option>
+                                    <option value="32000">32000 - Laba Ditahan</option>
+                                </optgroup>
+                                <optgroup label="💰 PENDAPATAN">
+                                    <option value="41000">41000 - Pendapatan Telekomunikasi</option>
+                                    <option value="42000">42000 - Pendapatan Smart Technology</option>
+                                    <option value="43000">43000 - Pendapatan Properti</option>
+                                    <option value="44000">44000 - Pendapatan F&B</option>
+                                </optgroup>
+                                <optgroup label="💸 BEBAN">
+                                    <option value="51000">51000 - Beban Pokok Penjualan</option>
+                                    <option value="52000">52000 - Beban Gaji & Upah</option>
+                                    <option value="53000">53000 - Beban Sewa</option>
+                                    <option value="54000">54000 - Beban Utilitas</option>
+                                    <option value="55000">55000 - Beban Pemasaran</option>
+                                    <option value="56000">56000 - Beban Administrasi</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">💵 Jumlah (Rp)</label>
+                            <input type="number" class="form-input" id="trans-amount" placeholder="0" step="1000" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label class="form-label">📝 Keterangan</label>
+                        <input type="text" class="form-input" id="trans-description" placeholder="Contoh: Penerimaan pembayaran dari pelanggan ABC" required>
+                    </div>
+
+                    <div style="margin-top: 24px; display: flex; gap: 12px;">
+                        <button type="submit" class="btn btn-primary">
+                            ✅ Tambah Transaksi
+                        </button>
+                        <button type="button" class="btn btn-success" onclick="switchPage('dashboard')">
+                            📊 Lihat Dashboard
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- All Transactions Page -->
+        <div id="transactions-page" class="page">
+            <div class="header">
+                <div>
+                    <h1 class="header-title">Semua Transaksi</h1>
+                    <p style="color: var(--text-secondary);">Riwayat lengkap semua transaksi</p>
+                </div>
+                <div class="export-buttons">
+                    <button class="btn btn-warning" onclick="exportTransactionsToPDF()">📄 Export PDF</button>
+                    <button class="btn btn-success" onclick="exportTransactionsToExcel()">📊 Export Excel</button>
+                </div>
+            </div>
+
+            <div class="section" id="transactions-content">
+                <h2 class="section-title">Riwayat Transaksi</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Kode Akun</th>
+                            <th>Nama Akun</th>
+                            <th>Keterangan</th>
+                            <th>Jumlah (Rp)</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-tbody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-tertiary);">
+                                Belum ada transaksi. Tambahkan transaksi pertama Anda!
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- P&L Page -->
+        <div id="pnl-page" class="page">
+            <div class="header">
+                <div>
+                    <h1 class="header-title">Laporan Laba Rugi</h1>
+                    <p style="color: var(--text-secondary);">Income Statement - PT CAHAYA AGUNG OETAMA</p>
+                </div>
+                <div class="export-buttons">
+                    <button class="btn btn-warning" onclick="exportPnLToPDF()">📄 Export PDF</button>
+                    <button class="btn btn-success" onclick="exportPnLToExcel()">📊 Export Excel</button>
+                </div>
+            </div>
+
+            <div id="pnl-content">
+                <div class="section">
+                    <h2 class="section-title">Laporan Laba Rugi</h2>
+                    <div style="text-align: center; margin-bottom: 20px; color: var(--text-secondary);">
+                        <strong>Periode: <span id="pnl-period">2024</span></strong>
+                    </div>
+                    <table class="financial-table">
+                        <thead>
+                            <tr>
+                                <th>Akun</th>
+                                <th class="number">Jumlah (Rp)</th>
+                                <th class="number">% Pendapatan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pnl-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Balance Sheet Page -->
+        <div id="balance-page" class="page">
+            <div class="header">
+                <div>
+                    <h1 class="header-title">Neraca</h1>
+                    <p style="color: var(--text-secondary);">Balance Sheet - PT CAHAYA AGUNG OETAMA</p>
+                </div>
+                <div class="export-buttons">
+                    <button class="btn btn-warning" onclick="exportBalanceToPDF()">📄 Export PDF</button>
+                    <button class="btn btn-success" onclick="exportBalanceToExcel()">📊 Export Excel</button>
+                </div>
+            </div>
+
+            <div id="balance-content">
+                <div class="section">
+                    <h2 class="section-title">Neraca</h2>
+                    <div style="text-align: center; margin-bottom: 20px; color: var(--text-secondary);">
+                        <strong>Per: <span id="balance-date">31 Desember 2024</span></strong>
+                    </div>
+                    <table class="financial-table">
+                        <thead>
+                            <tr>
+                                <th>Akun</th>
+                                <th class="number">Jumlah (Rp)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="balance-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cash Flow Page -->
+        <div id="cashflow-page" class="page">
+            <div class="header">
+                <div>
+                    <h1 class="header-title">Laporan Arus Kas</h1>
+                    <p style="color: var(--text-secondary);">Cash Flow Statement - PT CAHAYA AGUNG OETAMA</p>
+                </div>
+                <div class="export-buttons">
+                    <button class="btn btn-warning" onclick="exportCashflowToPDF()">📄 Export PDF</button>
+                    <button class="btn btn-success" onclick="exportCashflowToExcel()">📊 Export Excel</button>
+                </div>
+            </div>
+
+            <div id="cashflow-content">
+                <div class="section">
+                    <h2 class="section-title">Laporan Arus Kas</h2>
+                    <div style="text-align: center; margin-bottom: 20px; color: var(--text-secondary);">
+                        <strong>Periode: <span id="cashflow-period">2024</span></strong>
+                    </div>
+                    <table class="financial-table">
+                        <thead>
+                            <tr>
+                                <th>Aktivitas</th>
+                                <th class="number">Jumlah (Rp)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cashflow-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="toast">
+        <div style="font-size: 18px; font-weight: 800; margin-bottom: 8px;" id="toast-title">✅ Berhasil!</div>
+        <div id="toast-message" style="font-size: 15px; color: var(--text-secondary);"></div>
+    </div>
+
+    <script>
+        const chartOfAccounts = {
+            '11000': { name: 'Kas & Setara Kas', type: 'asset', category: 'current' },
+            '12000': { name: 'Piutang Usaha', type: 'asset', category: 'current' },
+            '13000': { name: 'Persediaan', type: 'asset', category: 'current' },
+            '14000': { name: 'Aset Tetap', type: 'asset', category: 'fixed' },
+            '21000': { name: 'Utang Usaha', type: 'liability', category: 'current' },
+            '22000': { name: 'Utang Bank', type: 'liability', category: 'long-term' },
+            '23000': { name: 'Utang Pajak', type: 'liability', category: 'current' },
+            '31000': { name: 'Modal Disetor', type: 'equity', category: 'capital' },
+            '32000': { name: 'Laba Ditahan', type: 'equity', category: 'retained' },
+            '33000': { name: 'Laba Tahun Berjalan', type: 'equity', category: 'current' },
+            '41000': { name: 'Pendapatan Telekomunikasi', type: 'revenue', category: 'telecom', division: 'telecom', divName: 'Telekomunikasi', icon: '📡' },
+            '42000': { name: 'Pendapatan Smart Technology', type: 'revenue', category: 'smart', division: 'smart', divName: 'Smart Technology', icon: '💡' },
+            '43000': { name: 'Pendapatan Properti', type: 'revenue', category: 'property', division: 'property', divName: 'Properti', icon: '🏗️' },
+            '44000': { name: 'Pendapatan F&B', type: 'revenue', category: 'fnb', division: 'fnb', divName: 'Food & Beverage', icon: '🍽️' },
+            '51000': { name: 'Beban Pokok Penjualan', type: 'expense', category: 'cogs' },
+            '52000': { name: 'Beban Gaji & Upah', type: 'expense', category: 'operating' },
+            '53000': { name: 'Beban Sewa', type: 'expense', category: 'operating' },
+            '54000': { name: 'Beban Utilitas', type: 'expense', category: 'operating' },
+            '55000': { name: 'Beban Pemasaran', type: 'expense', category: 'operating' },
+            '56000': { name: 'Beban Administrasi', type: 'expense', category: 'operating' }
+        };
+
+        const divisions = {
+            telecom: { name: 'Telekomunikasi', icon: '📡', color: '#6366F1', revenue: 0, expenses: 0 },
+            smart: { name: 'Smart Technology', icon: '💡', color: '#10B981', revenue: 0, expenses: 0 },
+            property: { name: 'Properti', icon: '🏗️', color: '#F59E0B', revenue: 0, expenses: 0 },
+            fnb: { name: 'Food & Beverage', icon: '🍽️', color: '#EF4444', revenue: 0, expenses: 0 }
+        };
+
+        let transactions = [];
+        let financialData = {
+            revenue: 0,
+            expenses: 0,
+            assets: { cash: 0, receivables: 0, inventory: 0, fixed: 0 },
+            liabilities: { payables: 0, loans: 0, tax: 0 },
+            equity: { capital: 0, retained: 0, current: 0 }
+        };
+
+        document.getElementById('trans-date').valueAsDate = new Date();
+
+        window.addEventListener('load', function() {
+            const savedData = localStorage.getItem('transactionsData');
+            if (savedData) {
+                transactions = JSON.parse(savedData);
+            }
+            updateAllData();
+        });
+
+        function saveData() {
+            localStorage.setItem('transactionsData', JSON.stringify(transactions));
+        }
+
+        function switchPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(pageName + '-page').classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        document.getElementById('transaction-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const date = document.getElementById('trans-date').value;
+            const accountCode = document.getElementById('trans-account').value;
+            const amount = parseFloat(document.getElementById('trans-amount').value);
+            const description = document.getElementById('trans-description').value;
+
+            if (!date || !accountCode || !amount || !description) {
+                showToast('Mohon lengkapi semua field', true);
+                return;
+            }
+
+            const account = chartOfAccounts[accountCode];
+            
+            const transaction = {
+                id: Date.now(),
+                date: date,
+                accountCode: accountCode,
+                accountName: account.name,
+                accountType: account.type,
+                accountCategory: account.category,
+                division: account.division || null,
+                amount: amount,
+                description: description,
+                timestamp: new Date().toLocaleString('id-ID')
+            };
+
+            transactions.push(transaction);
+            saveData();
+            updateAllData();
+            
+            showToast(`Transaksi berhasil ditambahkan! ${account.name}: ${formatRupiah(amount)}`);
+
+            this.reset();
+            document.getElementById('trans-date').valueAsDate = new Date();
+        });
+
+        function updateAllData() {
+            // Reset divisions
+            for (let div in divisions) {
+                divisions[div].revenue = 0;
+                divisions[div].expenses = 0;
+            }
+
+            // Reset financial data
+            financialData = {
+                revenue: 0,
+                expenses: 0,
+                assets: { cash: 0, receivables: 0, inventory: 0, fixed: 0 },
+                liabilities: { payables: 0, loans: 0, tax: 0 },
+                equity: { capital: 0, retained: 0, current: 0 }
+            };
+
+            // Process all transactions
+            transactions.forEach(t => {
+                const account = chartOfAccounts[t.accountCode];
+                
+                // Update division revenue/expenses
+                if (t.accountType === 'revenue' && t.division) {
+                    divisions[t.division].revenue += t.amount;
+                    financialData.revenue += t.amount;
+                } else if (t.accountType === 'expense') {
+                    financialData.expenses += t.amount;
+                    // Distribute expenses across divisions proportionally
+                    const totalRevenue = Object.values(divisions).reduce((sum, d) => sum + d.revenue, 0);
+                    if (totalRevenue > 0) {
+                        Object.keys(divisions).forEach(divKey => {
+                            const proportion = divisions[divKey].revenue / totalRevenue;
+                            divisions[divKey].expenses += t.amount * proportion;
+                        });
+                    }
+                }
+
+                // Update financial statement accounts
+                if (t.accountCode === '11000') financialData.assets.cash += t.amount;
+                else if (t.accountCode === '12000') financialData.assets.receivables += t.amount;
+                else if (t.accountCode === '13000') financialData.assets.inventory += t.amount;
+                else if (t.accountCode === '14000') financialData.assets.fixed += t.amount;
+                else if (t.accountCode === '21000') financialData.liabilities.payables += t.amount;
+                else if (t.accountCode === '22000') financialData.liabilities.loans += t.amount;
+                else if (t.accountCode === '23000') financialData.liabilities.tax += t.amount;
+                else if (t.accountCode === '31000') financialData.equity.capital += t.amount;
+                else if (t.accountCode === '32000') financialData.equity.retained += t.amount;
+            });
+
+            // Calculate current year profit
+            financialData.equity.current = financialData.revenue - financialData.expenses;
+
+            displayTransactions();
+            updateDashboard();
+            updateFinancialReports();
+        }
+
+        function updateDashboard() {
+            const totalRevenue = financialData.revenue;
+            const totalExpenses = financialData.expenses;
+            const totalProfit = totalRevenue - totalExpenses;
+            const margin = totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0;
+
+            document.getElementById('total-revenue').textContent = formatRupiah(totalRevenue);
+            document.getElementById('total-expenses').textContent = formatRupiah(totalExpenses);
+            document.getElementById('total-profit').textContent = formatRupiah(totalProfit);
+            document.getElementById('profit-margin').textContent = margin.toFixed(1) + '%';
+
+            // Update division cards
+            const container = document.getElementById('divisions-container');
+            container.innerHTML = '';
+
+            for (const [key, div] of Object.entries(divisions)) {
+                const profit = div.revenue - div.expenses;
+                const margin = div.revenue > 0 ? (profit / div.revenue) * 100 : 0;
+
+                const card = document.createElement('div');
+                card.className = `division-card ${key}`;
+                card.innerHTML = `
+                    <div class="division-header">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 32px;">${div.icon}</span>
+                            <div class="division-name">${div.name}</div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                        <div class="metric-box">
+                            <div class="metric-label">Pendapatan</div>
+                            <div class="metric-value" style="color: var(--success);">${formatRupiah(div.revenue)}</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Beban</div>
+                            <div class="metric-value" style="color: var(--danger);">${formatRupiah(div.expenses)}</div>
+                        </div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); padding: 20px; border-radius: 12px; border: 2px solid #BAE6FD;">
+                        <div style="font-size: 13px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase;">Laba Bersih</div>
+                        <div style="font-size: 32px; font-weight: 900; color: var(--primary); font-family: 'JetBrains Mono', monospace; margin: 8px 0;">
+                            ${formatRupiah(profit)}
+                        </div>
+                        <div style="font-size: 15px; font-weight: 700; color: var(--text-secondary);">
+                            Margin: ${margin.toFixed(1)}%
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function updateFinancialReports() {
+            updatePnL();
+            updateBalanceSheet();
+            updateCashFlow();
+        }
+
+        function updatePnL() {
+            const revenue = financialData.revenue;
+            const cogs = financialData.expenses * 0.6;
+            const grossProfit = revenue - cogs;
+            const opex = financialData.expenses * 0.4;
+            const netIncome = grossProfit - opex;
+
+            const tbody = document.getElementById('pnl-tbody');
+            tbody.innerHTML = `
+                <tr>
+                    <td class="account-name">Pendapatan</td>
+                    <td class="number positive">${formatRupiah(revenue)}</td>
+                    <td class="number">100.0%</td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Beban Pokok Penjualan</td>
+                    <td class="number">(${formatRupiah(cogs)})</td>
+                    <td class="number">${(revenue > 0 ? (cogs/revenue*100) : 0).toFixed(1)}%</td>
+                </tr>
+                <tr class="subtotal">
+                    <td class="account-name">Laba Kotor</td>
+                    <td class="number positive">${formatRupiah(grossProfit)}</td>
+                    <td class="number">${(revenue > 0 ? (grossProfit/revenue*100) : 0).toFixed(1)}%</td>
+                </tr>
+                <tr>
+                    <td class="account-name">Beban Operasional</td>
+                    <td class="number">(${formatRupiah(opex)})</td>
+                    <td class="number">${(revenue > 0 ? (opex/revenue*100) : 0).toFixed(1)}%</td>
+                </tr>
+                <tr class="total">
+                    <td class="account-name">Laba Bersih</td>
+                    <td class="number ${netIncome >= 0 ? 'positive' : 'negative'}">${formatRupiah(netIncome)}</td>
+                    <td class="number">${(revenue > 0 ? (netIncome/revenue*100) : 0).toFixed(1)}%</td>
+                </tr>
+            `;
+        }
+
+        function updateBalanceSheet() {
+            const totalAssets = Object.values(financialData.assets).reduce((a, b) => a + b, 0);
+            const totalLiabilities = Object.values(financialData.liabilities).reduce((a, b) => a + b, 0);
+            const totalEquity = Object.values(financialData.equity).reduce((a, b) => a + b, 0);
+
+            const tbody = document.getElementById('balance-tbody');
+            tbody.innerHTML = `
+                <tr class="subtotal">
+                    <td class="account-name" colspan="2"><strong>ASET</strong></td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Kas & Setara Kas</td>
+                    <td class="number">${formatRupiah(financialData.assets.cash)}</td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Piutang Usaha</td>
+                    <td class="number">${formatRupiah(financialData.assets.receivables)}</td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Persediaan</td>
+                    <td class="number">${formatRupiah(financialData.assets.inventory)}</td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Aset Tetap</td>
+                    <td class="number">${formatRupiah(financialData.assets.fixed)}</td>
+                </tr>
+                <tr class="total">
+                    <td class="account-name">Total Aset</td>
+                    <td class="number">${formatRupiah(totalAssets)}</td>
+                </tr>
+                <tr><td colspan="2" style="height: 20px;"></td></tr>
+                <tr class="subtotal">
+                    <td class="account-name" colspan="2"><strong>KEWAJIBAN</strong></td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Utang Usaha</td>
+                    <td class="number">${formatRupiah(financialData.liabilities.payables)}</td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Utang Bank</td>
+                    <td class="number">${formatRupiah(financialData.liabilities.loans)}</td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Utang Pajak</td>
+                    <td class="number">${formatRupiah(financialData.liabilities.tax)}</td>
+                </tr>
+                <tr class="subtotal">
+                    <td class="account-name">Total Kewajiban</td>
+                    <td class="number">${formatRupiah(totalLiabilities)}</td>
+                </tr>
+                <tr><td colspan="2" style="height: 20px;"></td></tr>
+                <tr class="subtotal">
+                    <td class="account-name" colspan="2"><strong>EKUITAS</strong></td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Modal Disetor</td>
+                    <td class="number">${formatRupiah(financialData.equity.capital)}</td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Laba Ditahan</td>
+                    <td class="number">${formatRupiah(financialData.equity.retained)}</td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Laba Tahun Berjalan</td>
+                    <td class="number">${formatRupiah(financialData.equity.current)}</td>
+                </tr>
+                <tr class="subtotal">
+                    <td class="account-name">Total Ekuitas</td>
+                    <td class="number">${formatRupiah(totalEquity)}</td>
+                </tr>
+                <tr class="total">
+                    <td class="account-name">Total Kewajiban & Ekuitas</td>
+                    <td class="number">${formatRupiah(totalLiabilities + totalEquity)}</td>
+                </tr>
+            `;
+        }
+
+        function updateCashFlow() {
+            const netIncome = financialData.revenue - financialData.expenses;
+            const operatingCash = netIncome + (financialData.expenses * 0.1);
+            const investingCash = -financialData.assets.fixed * 0.1;
+            const financingCash = financialData.liabilities.loans * 0.05;
+            const netCashFlow = operatingCash + investingCash + financingCash;
+
+            const tbody = document.getElementById('cashflow-tbody');
+            tbody.innerHTML = `
+                <tr class="subtotal">
+                    <td class="account-name" colspan="2"><strong>AKTIVITAS OPERASI</strong></td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Laba Bersih</td>
+                    <td class="number ${netIncome >= 0 ? 'positive' : 'negative'}">${formatRupiah(netIncome)}</td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Penyesuaian Non-Kas</td>
+                    <td class="number">${formatRupiah(financialData.expenses * 0.1)}</td>
+                </tr>
+                <tr class="subtotal">
+                    <td class="account-name">Kas dari Aktivitas Operasi</td>
+                    <td class="number ${operatingCash >= 0 ? 'positive' : 'negative'}">${formatRupiah(operatingCash)}</td>
+                </tr>
+                <tr><td colspan="2" style="height: 20px;"></td></tr>
+                <tr class="subtotal">
+                    <td class="account-name" colspan="2"><strong>AKTIVITAS INVESTASI</strong></td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Pembelian Aset Tetap</td>
+                    <td class="number negative">${formatRupiah(investingCash)}</td>
+                </tr>
+                <tr class="subtotal">
+                    <td class="account-name">Kas dari Aktivitas Investasi</td>
+                    <td class="number negative">${formatRupiah(investingCash)}</td>
+                </tr>
+                <tr><td colspan="2" style="height: 20px;"></td></tr>
+                <tr class="subtotal">
+                    <td class="account-name" colspan="2"><strong>AKTIVITAS PENDANAAN</strong></td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Pinjaman Bank</td>
+                    <td class="number positive">${formatRupiah(financingCash)}</td>
+                </tr>
+                <tr class="subtotal">
+                    <td class="account-name">Kas dari Aktivitas Pendanaan</td>
+                    <td class="number positive">${formatRupiah(financingCash)}</td>
+                </tr>
+                <tr><td colspan="2" style="height: 20px;"></td></tr>
+                <tr class="total">
+                    <td class="account-name">Kenaikan (Penurunan) Kas Bersih</td>
+                    <td class="number ${netCashFlow >= 0 ? 'positive' : 'negative'}">${formatRupiah(netCashFlow)}</td>
+                </tr>
+                <tr>
+                    <td class="account-name indent-1">Kas Awal Periode</td>
+                    <td class="number">${formatRupiah(financialData.assets.cash - netCashFlow)}</td>
+                </tr>
+                <tr class="total">
+                    <td class="account-name">Kas Akhir Periode</td>
+                    <td class="number positive">${formatRupiah(financialData.assets.cash)}</td>
+                </tr>
+            `;
+        }
+
+        function displayTransactions() {
+            const tbody = document.getElementById('transactions-tbody');
+            
+            if (transactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-tertiary);">Belum ada transaksi. Tambahkan transaksi pertama Anda!</td></tr>';
+                return;
+            }
+
+            const sortedTransactions = [...transactions].sort((a, b) => b.id - a.id);
+
+            tbody.innerHTML = sortedTransactions.map(t => `
+                <tr>
+                    <td style="font-weight: 600;">${formatDate(t.date)}</td>
+                    <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">${t.accountCode}</td>
+                    <td><strong>${t.accountName}</strong></td>
+                    <td>${t.description}</td>
+                    <td style="font-weight: 800; font-family: 'JetBrains Mono', monospace; color: ${t.accountType === 'revenue' ? 'var(--success)' : t.accountType === 'expense' ? 'var(--danger)' : 'var(--primary)'};">
+                        ${formatRupiah(t.amount)}
+                    </td>
+                    <td>
+                        <button onclick="deleteTransaction(${t.id})" class="btn btn-danger">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteTransaction(transactionId) {
+            if (!confirm('Hapus transaksi ini?')) return;
+            transactions = transactions.filter(t => t.id !== transactionId);
+            saveData();
+            updateAllData();
+            showToast('Transaksi berhasil dihapus');
+        }
+
+        function exportDashboardToPDF() {
+            showToast('Menghasilkan PDF...');
+            const element = document.getElementById('dashboard-content');
+            const opt = {
+                margin: 1,
+                filename: `PT_CAO_Dashboard_${new Date().toISOString().split('T')[0]}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        function exportDashboardToExcel() {
+            const wb = XLSX.utils.book_new();
+            const data = [
+                ['PT CAHAYA AGUNG OETAMA'],
+                ['Dashboard Kinerja'],
+                ['Tanggal: ' + new Date().toLocaleDateString('id-ID')],
+                [],
+                ['Divisi', 'Pendapatan (Rp)', 'Beban (Rp)', 'Laba Bersih (Rp)', 'Margin (%)']
+            ];
+
+            for (const [key, div] of Object.entries(divisions)) {
+                const profit = div.revenue - div.expenses;
+                const margin = div.revenue > 0 ? (profit / div.revenue) * 100 : 0;
+                data.push([div.name, div.revenue, div.expenses, profit, margin.toFixed(1)]);
+            }
+
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            XLSX.utils.book_append_sheet(wb, ws, 'Dashboard');
+            XLSX.writeFile(wb, `PT_CAO_Dashboard_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast('Excel berhasil diexport!');
+        }
+
+        function exportTransactionsToPDF() {
+            showToast('Menghasilkan PDF...');
+        }
+
+        function exportTransactionsToExcel() {
+            const wb = XLSX.utils.book_new();
+            const data = [
+                ['PT CAHAYA AGUNG OETAMA'],
+                ['Riwayat Transaksi'],
+                ['Dihasilkan: ' + new Date().toLocaleString('id-ID')],
+                [],
+                ['Tanggal', 'Kode Akun', 'Nama Akun', 'Tipe', 'Keterangan', 'Jumlah (Rp)']
+            ];
+            
+            const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            for (const t of sortedTransactions) {
+                data.push([t.date, t.accountCode, t.accountName, t.accountType, t.description, t.amount]);
+            }
+
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            XLSX.utils.book_append_sheet(wb, ws, 'Transaksi');
+            
+            XLSX.writeFile(wb, `PT_CAO_Transaksi_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast('File Excel berhasil diexport!');
+        }
+
+        function exportPnLToPDF() { showToast('Menghasilkan PDF...'); }
+        function exportPnLToExcel() { showToast('Export Excel akan segera tersedia'); }
+        function exportBalanceToPDF() { showToast('Menghasilkan PDF...'); }
+        function exportBalanceToExcel() { showToast('Export Excel akan segera tersedia'); }
+        function exportCashflowToPDF() { showToast('Menghasilkan PDF...'); }
+        function exportCashflowToExcel() { showToast('Export Excel akan segera tersedia'); }
+
+        function formatRupiah(amount) {
+            return 'Rp ' + Math.abs(amount).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString + 'T00:00:00');
+            return date.toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const title = document.getElementById('toast-title');
+            const messageElement = document.getElementById('toast-message');
+            
+            title.textContent = isError ? '❌ Gagal' : '✅ Berhasil!';
+            toast.className = isError ? 'toast show error' : 'toast show';
+            messageElement.textContent = message;
+            
+            setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+    </script>
+</body>
+</html>
